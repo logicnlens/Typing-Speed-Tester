@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Speed Tester</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 700px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 2rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #cbd5e1;
+      margin-bottom: 24px;
+    }
+
+    .quote-box {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 18px;
+      border-radius: 12px;
+      font-size: 1.15rem;
+      line-height: 1.8;
+      margin-bottom: 20px;
+      min-height: 120px;
+    }
+
+    .quote-box span.correct {
+      color: #22c55e;
+    }
+
+    .quote-box span.incorrect {
+      color: #ef4444;
+      text-decoration: underline;
+    }
+
+    .quote-box span.current {
+      background: #facc15;
+      color: #111827;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.8rem;
+    }
+
+    .card p {
+      margin: 8px 0 0;
+      color: #cbd5e1;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      flex: 1;
+      min-width: 140px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+    .start-btn {
+      background: #22c55e;
+      color: white;
+    }
+
+    .reset-btn {
+      background: #3b82f6;
+      color: white;
+    }
+
+    @media (max-width: 600px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      .quote-box {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Typing Speed Tester</h1>
+    <p class="subtitle">Test your typing speed, accuracy, and time in real time.</p>
+
+    <div class="quote-box" id="quoteDisplay"></div>
+
+    <textarea
+      id="quoteInput"
+      placeholder="Start typing here..."
+      disabled
+    ></textarea>
+
+    <div class="stats">
+      <div class="card">
+        <h2 id="timer">0</h2>
+        <p>Seconds</p>
+      </div>
+      <div class="card">
+        <h2 id="wpm">0</h2>
+        <p>WPM</p>
+      </div>
+      <div class="card">
+        <h2 id="accuracy">100%</h2>
+        <p>Accuracy</p>
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button class="start-btn" onclick="startTest()">Start Test</button>
+      <button class="reset-btn" onclick="resetTest()">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    const quotes = [
+      "JavaScript makes web pages interactive and fun to build.",
+      "Practice every day to improve your typing speed and accuracy.",
+      "A good user interface can make a simple app feel powerful.",
+      "Small coding projects are the best way to learn programming."
+    ];
+
+    const quoteDisplay = document.getElementById("quoteDisplay");
+    const quoteInput = document.getElementById("quoteInput");
+    const timerEl = document.getElementById("timer");
+    const wpmEl = document.getElementById("wpm");
+    const accuracyEl = document.getElementById("accuracy");
+
+    let currentQuote = "";
+    let startTime = null;
+    let timerInterval = null;
+    let testStarted = false;
+
+    function getRandomQuote() {
+      return quotes[Math.floor(Math.random() * quotes.length)];
+    }
+
+    function renderQuote() {
+      quoteDisplay.innerHTML = "";
+      currentQuote.split("").forEach((char, index) => {
+        const span = document.createElement("span");
+        span.innerText = char;
+        if (index === 0) {
+          span.classList.add("current");
+        }
+        quoteDisplay.appendChild(span);
+      });
+    }
+
+    function startTest() {
+      currentQuote = getRandomQuote();
+      renderQuote();
+      quoteInput.value = "";
+      quoteInput.disabled = false;
+      quoteInput.focus();
+
+      timerEl.textContent = "0";
+      wpmEl.textContent = "0";
+      accuracyEl.textContent = "100%";
+
+      startTime = null;
+      testStarted = false;
+
+      clearInterval(timerInterval);
+    }
+
+    function resetTest() {
+      clearInterval(timerInterval);
+      quoteDisplay.innerHTML = "";
+      quoteInput.value = "";
+      quoteInput.disabled = true;
+      timerEl.textContent = "0";
+      wpmEl.textContent = "0";
+      accuracyEl.textContent = "100%";
+      startTime = null;
+      testStarted = false;
+    }
+
+    quoteInput.addEventListener("input", () => {
+      if (!testStarted) {
+        testStarted = true;
+        startTime = new Date();
+        timerInterval = setInterval(updateTimer, 1000);
+      }
+
+      const enteredText = quoteInput.value;
+      const quoteChars = quoteDisplay.querySelectorAll("span");
+
+      let correctChars = 0;
+      let totalTyped = enteredText.length;
+
+      quoteChars.forEach((span, index) => {
+        const typedChar = enteredText[index];
+
+        span.classList.remove("correct", "incorrect", "current");
+
+        if (typedChar == null) {
+          if (index === enteredText.length) {
+            span.classList.add("current");
+          }
+        } else if (typedChar === span.innerText) {
+          span.classList.add("correct");
+          correctChars++;
+        } else {
+          span.classList.add("incorrect");
+        }
+      });
+
+      const elapsedMinutes = ((new Date() - startTime) / 1000) / 60;
+      const wordsTyped = enteredText.trim().length / 5;
+      const wpm = elapsedMinutes > 0 ? Math.round(wordsTyped / elapsedMinutes) : 0;
+      const accuracy = totalTyped > 0 ? Math.round((correctChars / totalTyped) * 100) : 100;
+
+      wpmEl.textContent = wpm;
+      accuracyEl.textContent = accuracy + "%";
+
+      if (enteredText === currentQuote) {
+        clearInterval(timerInterval);
+        quoteInput.disabled = true;
+      }
+    });
+
+    function updateTimer() {
+      if (!startTime) return;
+      const seconds = Math.floor((new Date() - startTime) / 1000);
+      timerEl.textContent = seconds;
+    }
+
+    resetTest();
+  </script>
+</body>
+</html>
